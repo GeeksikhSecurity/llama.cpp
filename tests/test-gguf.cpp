@@ -39,6 +39,7 @@ enum handcrafted_file_type {
     HANDCRAFTED_TENSORS_NE_TOO_BIG         =  40 + offset_has_tensors,
     HANDCRAFTED_TENSORS_NBYTES_TOO_BIG     =  45 + offset_has_tensors,
     HANDCRAFTED_TENSORS_BAD_TYPE           =  50 + offset_has_tensors,
+    HANDCRAFTED_TENSORS_BAD_TYPE_OOR       =  55 + offset_has_tensors,
     HANDCRAFTED_TENSORS_BAD_OFFSET         =  60 + offset_has_tensors,
     HANDCRAFTED_TENSORS_DUPLICATE_NAME     =  70 + offset_has_tensors,
     HANDCRAFTED_TENSORS_BAD_ALIGN          =  75 + offset_has_tensors,
@@ -77,6 +78,7 @@ static std::string handcrafted_file_type_name(const enum handcrafted_file_type h
         case HANDCRAFTED_TENSORS_NE_TOO_BIG:         return "TENSORS_NE_TOO_BIG";
         case HANDCRAFTED_TENSORS_NBYTES_TOO_BIG:     return "TENSORS_NBYTES_TOO_BIG";
         case HANDCRAFTED_TENSORS_BAD_TYPE:           return "TENSORS_BAD_TYPE";
+        case HANDCRAFTED_TENSORS_BAD_TYPE_OOR:       return "TENSORS_BAD_TYPE_OOR";
         case HANDCRAFTED_TENSORS_BAD_OFFSET:         return "TENSORS_BAD_OFFSET";
         case HANDCRAFTED_TENSORS_DUPLICATE_NAME:     return "TENSORS_DUPLICATE_NAME";
         case HANDCRAFTED_TENSORS_BAD_ALIGN:          return "TENSORS_BAD_ALIGN";
@@ -431,7 +433,13 @@ static FILE * get_handcrafted_file(const unsigned int seed, const enum handcraft
         }
 
         {
-            const int32_t type32 = hft == HANDCRAFTED_TENSORS_BAD_TYPE ? GGML_TYPE_COUNT : int32_t(type);
+            // BAD_TYPE:     in enum range but >= GGML_TYPE_COUNT (invalid, no UB on load)
+            // BAD_TYPE_OOR: outside the enum's representable value range; loading it through an
+            //               `enum ggml_type` lvalue before the range check is UB (-fsanitize=enum)
+            const int32_t type32 =
+                hft == HANDCRAFTED_TENSORS_BAD_TYPE     ? GGML_TYPE_COUNT   :
+                hft == HANDCRAFTED_TENSORS_BAD_TYPE_OOR ? int32_t(0xFFFFFFFF) :
+                int32_t(type);
             helper_write(file, type32);
         }
 
@@ -755,6 +763,7 @@ static std::pair<int, int> test_handcrafted_file(const unsigned int seed) {
         HANDCRAFTED_TENSORS_NE_TOO_BIG,
         HANDCRAFTED_TENSORS_NBYTES_TOO_BIG,
         HANDCRAFTED_TENSORS_BAD_TYPE,
+        HANDCRAFTED_TENSORS_BAD_TYPE_OOR,
         HANDCRAFTED_TENSORS_BAD_OFFSET,
         HANDCRAFTED_TENSORS_DUPLICATE_NAME,
         HANDCRAFTED_TENSORS_BAD_ALIGN,
