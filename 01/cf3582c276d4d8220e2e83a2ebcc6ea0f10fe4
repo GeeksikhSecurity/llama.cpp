@@ -1,0 +1,22 @@
+tests/test-gguf.cpp
+  s_bf57094c238b22::t_d60bc47bce498a 81
+  s_bf57094c238b22::t_aa3de9b3648a63 42
+  s_bf57094c238b22::t_cec22cfa2ab415 766
+  s_bf57094c238b22::t_0a412af1bc8d14 436-442
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "01cf3582c276d4d8220e2e83a2ebcc6ea0f10fe4",
+  "prompts": {},
+  "sessions": {
+    "s_bf57094c238b22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79929ae7-17c9-4176-9158-4f73b2d99442",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "GeeksikhSecurity <gurvinder@sayvainc.com>"
+    }
+  }
+}
