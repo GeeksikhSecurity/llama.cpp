@@ -1,0 +1,19 @@
+ggml/src/gguf.cpp
+  s_bf57094c238b22::t_153e36fbf33008 702-706,709,711,715
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "77d5e9371d236a369c8ca771f749a82f1a546725",
+  "prompts": {},
+  "sessions": {
+    "s_bf57094c238b22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79929ae7-17c9-4176-9158-4f73b2d99442",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "GeeksikhSecurity <gurvinder@sayvainc.com>"
+    }
+  }
+}
