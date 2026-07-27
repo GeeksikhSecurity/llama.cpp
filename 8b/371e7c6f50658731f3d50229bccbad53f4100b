@@ -1,0 +1,26 @@
+tests/test-gguf.cpp
+  s_405181e5e9323a::t_c65d14188ea113 72
+  s_405181e5e9323a::t_9b8e740c33bf47 290-293
+  s_405181e5e9323a::t_a9d5f19d158064 310-312
+  s_405181e5e9323a::t_a19141baa504bb 31
+  s_405181e5e9323a::t_99b96ea3a9efa8 763
+ggml/src/gguf.cpp
+  s_405181e5e9323a::t_160f9d53160d4c 336-341
+  s_405181e5e9323a::t_7f7c9c3174b334 581-585
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "8b371e7c6f50658731f3d50229bccbad53f4100b",
+  "prompts": {},
+  "sessions": {
+    "s_405181e5e9323a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcf25c53-b288-46f9-b400-2c6c96271cd4",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "GeeksikhSecurity <gurvinder@sayvainc.com>"
+    }
+  }
+}
