@@ -333,6 +333,12 @@ struct gguf_reader {
         if (!read(tmp)) {
             return false;
         }
+        // the file value is attacker-controlled and may be out of range; loading an
+        // out-of-range value through an `enum gguf_type` lvalue is undefined behavior
+        // (caught by -fsanitize=enum). Validate before converting.
+        if (tmp < 0 || tmp >= GGUF_TYPE_COUNT) {
+            return false;
+        }
         dst = gguf_type(tmp);
         return true;
     }
@@ -572,6 +578,11 @@ static struct gguf_context * gguf_init_from_reader(const struct gguf_reader & gr
             }
 
             ok = ok && gr.read(type);
+            // stop before loading `type` if the read failed or rejected an out-of-range value:
+            // `type` still holds the invalid gguf_type(-1) initializer and loading it is UB.
+            if (!ok) {
+                break;
+            }
             if (type == GGUF_TYPE_ARRAY) {
                 is_array = true;
                 ok = ok && gr.read(type);

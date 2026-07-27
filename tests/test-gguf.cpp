@@ -28,6 +28,7 @@ enum handcrafted_file_type {
     HANDCRAFTED_KV_BAD_KEY_SIZE            =  10 + offset_has_kv,
     HANDCRAFTED_KV_EMPTY_KEY               =  15 + offset_has_kv,
     HANDCRAFTED_KV_BAD_TYPE                =  20 + offset_has_kv,
+    HANDCRAFTED_KV_BAD_TYPE_OOR            =  25 + offset_has_kv,
     // HANDCRAFTED_KV_BAD_VALUE_SIZE          =  30 + offset_has_kv, // removed because it can result in allocations > 1 TB (default sanitizer limit)
     HANDCRAFTED_KV_DUPLICATE_KEY           =  40 + offset_has_kv,
     HANDCRAFTED_KV_BAD_ALIGN               =  50 + offset_has_kv,
@@ -68,6 +69,7 @@ static std::string handcrafted_file_type_name(const enum handcrafted_file_type h
         case HANDCRAFTED_KV_BAD_KEY_SIZE:            return "KV_BAD_KEY_SIZE";
         case HANDCRAFTED_KV_EMPTY_KEY:               return "KV_EMPTY_KEY";
         case HANDCRAFTED_KV_BAD_TYPE:                return "KV_BAD_TYPE";
+        case HANDCRAFTED_KV_BAD_TYPE_OOR:            return "KV_BAD_TYPE_OOR";
         case HANDCRAFTED_KV_DUPLICATE_KEY:           return "KV_DUPLICATE_KEY";
         case HANDCRAFTED_KV_BAD_ALIGN:               return "KV_BAD_ALIGN";
         case HANDCRAFTED_KV_SUCCESS:                 return "KV_RANDOM_KV";
@@ -285,7 +287,10 @@ static FILE * get_handcrafted_file(const unsigned int seed, const enum handcraft
     }
 
     for (int i = 0; i < int(kv_types.size()); ++i) {
-        const enum gguf_type type     = gguf_type(hft == HANDCRAFTED_KV_BAD_TYPE ? GGUF_TYPE_COUNT : kv_types[i].first);
+        // KV_BAD_TYPE_OOR keeps a benign in-range type here so the harness serializes a
+        // normal value; only the on-disk type field is overwritten with 0xFFFFFFFF below.
+        const enum gguf_type type     = gguf_type(hft == HANDCRAFTED_KV_BAD_TYPE     ? GGUF_TYPE_COUNT :
+                                                  hft == HANDCRAFTED_KV_BAD_TYPE_OOR ? GGUF_TYPE_UINT8 : kv_types[i].first);
         const enum gguf_type type_arr = gguf_type(hft == HANDCRAFTED_KV_BAD_TYPE ? GGUF_TYPE_COUNT : kv_types[i].second);
 
         const std::string key = hft == HANDCRAFTED_KV_EMPTY_KEY
@@ -302,7 +307,9 @@ static FILE * get_handcrafted_file(const unsigned int seed, const enum handcraft
         helper_write(file, key.data(), key.length());
 
         {
-            const int32_t type32 = int32_t(type);
+            // KV_BAD_TYPE_OOR: type value outside the range representable by `enum gguf_type`;
+            // loading it through a gguf_type lvalue before the range check is UB (-fsanitize=enum).
+            const int32_t type32 = hft == HANDCRAFTED_KV_BAD_TYPE_OOR ? int32_t(0xFFFFFFFF) : int32_t(type);
             helper_write(file, type32);
         }
 
@@ -753,6 +760,7 @@ static std::pair<int, int> test_handcrafted_file(const unsigned int seed) {
         HANDCRAFTED_KV_BAD_KEY_SIZE,
         HANDCRAFTED_KV_EMPTY_KEY,
         HANDCRAFTED_KV_BAD_TYPE,
+        HANDCRAFTED_KV_BAD_TYPE_OOR,
         HANDCRAFTED_KV_DUPLICATE_KEY,
         HANDCRAFTED_KV_BAD_ALIGN,
         HANDCRAFTED_KV_SUCCESS,
